@@ -93,6 +93,34 @@ var I18N = {
     confirmDeleteSavingsBody: 'Delete "{note}" ({cur}{amount}) from history? Your Savings Vault balance will be adjusted automatically.',
     tabQuickExpense: "Quick Expense",
     tabPlannedPurchase: "Planned Purchase",
+    tabExtraIncome: "Extra Income",
+    incomeSourcePlaceholder: "Where did this money come from? (e.g., Freelance, Bonus, Sale, Refund...)",
+    registerIncomeBtn: "+ Record Income",
+    incomeHistoryBtn: "Income History",
+    incomeHistoryCount: "History ({count})",
+    incomeDrawerTitle: "Extra & Variable Income History",
+    incomeDrawerSubtitle: "Record unexpected payments or extra cash received; this month's total adds to your Current Income.",
+    incomeFilterThisMonth: "This Month",
+    incomeFilterLastMonth: "Last Month",
+    incomeFilterAll: "All Time",
+    incomePeriodTotal: "Received ({period}):",
+    incomeEntriesCount: "{count} entry(ies)",
+    incomeEmptyHint: "No extra income recorded for this period yet.",
+    incomeBasePlusExtra: "Fixed: {cur}{fixed} + Extra (month): {cur}{extra}",
+    noticeIncomeAdded: "Income recorded: +{cur}{amount} ({source})",
+    noticeIncomeDeleted: "Income entry removed",
+    noticeMissingIncomeSource: "Enter where the money came from",
+    confirmDeleteIncomeTitle: "Delete income entry?",
+    confirmDeleteIncomeBody: 'Delete "+{cur}{amount}" ({source}) from income history?',
+    tabSavingsVault: "Savings Vault",
+    tabIncomeGoal: "Income Goal",
+    incomeGoalTitle: "Monthly Fixed Income Goal",
+    incomeGoalSubtitle: "Only your fixed monthly income counts toward this bar (extra/variable income does not add here).",
+    incomeGoalPlaceholder: "Monthly goal ({cur})",
+    incomeGoalSaveBtn: "Save Goal",
+    incomeGoalProgress: "{pct}% achieved ({cur}{fixed} of {cur}{goal})",
+    incomeGoalEmptyHint: "Set a monthly fixed income target above (e.g., {cur}5000) to track your progress.",
+    noticeIncomeGoalSet: "Income goal set: {cur}{goal}",
     pillModeFullTitle: "Show quadrants with name and emoji (e.g., Health)",
     pillModeEmojiTitle: "Show emojis only (compact mode)",
     amountPlaceholder: "Amount ({cur})",
@@ -310,6 +338,34 @@ var I18N = {
     confirmDeleteSavingsBody: '\xBFEliminar "{note}" ({cur}{amount}) del historial? El saldo de tu Caja de Ahorros se ajustar\xE1 autom\xE1ticamente.',
     tabQuickExpense: "Registro R\xE1pido",
     tabPlannedPurchase: "Compra Planificada",
+    tabExtraIncome: "Ingreso Extra",
+    incomeSourcePlaceholder: "\xBFDe d\xF3nde vino esa plata? (ej: Freelance, Bono, Venta, Pago...)",
+    registerIncomeBtn: "+ Registrar Ingreso",
+    incomeHistoryBtn: "Historial de Ingresos",
+    incomeHistoryCount: "Historial ({count})",
+    incomeDrawerTitle: "Historial de Ingresos Extras & Variables",
+    incomeDrawerSubtitle: "Registra dinero recibido por trabajos, ventas o imprevistos; lo de este mes se suma a tus Ingresos Actuales.",
+    incomeFilterThisMonth: "Este Mes",
+    incomeFilterLastMonth: "Mes Anterior",
+    incomeFilterAll: "Desde Siempre",
+    incomePeriodTotal: "Recibido ({period}):",
+    incomeEntriesCount: "{count} registro(s)",
+    incomeEmptyHint: "No hay ingresos extras registrados en este per\xEDodo todav\xEDa.",
+    incomeBasePlusExtra: "Fijo: {cur}{fixed} + Extras mes: {cur}{extra}",
+    noticeIncomeAdded: "Ingreso registrado: +{cur}{amount} ({source})",
+    noticeIncomeDeleted: "Registro de ingreso eliminado",
+    noticeMissingIncomeSource: "Indica de d\xF3nde vino esa plata",
+    confirmDeleteIncomeTitle: "\xBFEliminar registro de ingreso?",
+    confirmDeleteIncomeBody: '\xBFEliminar "+{cur}{amount}" ({source}) del historial de ingresos?',
+    tabSavingsVault: "Caja de Ahorros",
+    tabIncomeGoal: "Meta de Ingresos",
+    incomeGoalTitle: "Meta de Ingresos Fijos Mensuales",
+    incomeGoalSubtitle: "Solo tus ingresos fijos mensuales cuentan para esta barra (los ingresos extras no suman aqu\xED).",
+    incomeGoalPlaceholder: "Meta mensual ({cur})",
+    incomeGoalSaveBtn: "Guardar Meta",
+    incomeGoalProgress: "{pct}% alcanzado ({cur}{fixed} de {cur}{goal})",
+    incomeGoalEmptyHint: "Define una meta mensual de ingresos fijos arriba (ej: {cur}5000) para ver tu progreso.",
+    noticeIncomeGoalSet: "Meta de ingresos fijada: {cur}{goal}",
     pillModeFullTitle: "Mostrar cuadrantes con nombre y emoji (ej: Salud)",
     pillModeEmojiTitle: "Mostrar solo emojis (modo compacto)",
     amountPlaceholder: "Monto ({cur})",
@@ -664,6 +720,8 @@ var DEFAULT_SETTINGS = {
   savingsGoal: 0,
   savingsHistory: [],
   currentIncome: 0,
+  incomeGoal: 0,
+  incomeHistory: [],
   monthlyFixedExpenses: 0,
   fixedExpensesList: []
 };
@@ -725,6 +783,9 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     if (!Array.isArray(this.settings.fixedExpensesList)) {
       this.settings.fixedExpensesList = [];
     }
+    if (!Array.isArray(this.settings.incomeHistory)) {
+      this.settings.incomeHistory = [];
+    }
     if (typeof this.settings.savingsBalance !== "number" || !Number.isFinite(this.settings.savingsBalance)) {
       this.settings.savingsBalance = 0;
     }
@@ -745,6 +806,9 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     }
     if (typeof this.settings.currentIncome !== "number" || !Number.isFinite(this.settings.currentIncome) || this.settings.currentIncome < 0) {
       this.settings.currentIncome = 0;
+    }
+    if (typeof this.settings.incomeGoal !== "number" || !Number.isFinite(this.settings.incomeGoal) || this.settings.incomeGoal < 0) {
+      this.settings.incomeGoal = 0;
     }
     if (this.settings.fixedExpensesList.length > 0) {
       this.settings.monthlyFixedExpenses = this.computeFixedExpensesSum();
@@ -1204,6 +1268,78 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     }));
     return true;
   }
+  async setIncomeGoal(goalAmount) {
+    const raw = String(goalAmount != null ? goalAmount : "").trim();
+    const parsed = raw === "" ? 0 : parseFloat(raw);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      new obsidian.Notice(t("noticeInvalidAmountZero"));
+      return false;
+    }
+    this.settings.incomeGoal = parsed;
+    await this.saveSettings();
+    new obsidian.Notice(tf("noticeIncomeGoalSet", {
+      cur: this.settings.currency,
+      goal: parsed.toFixed(2)
+    }));
+    return true;
+  }
+  getIncomePeriodPrefix(period) {
+    const now = /* @__PURE__ */ new Date();
+    if (period === "thisMonth") {
+      return getLocalDateStr(now).substring(0, 7);
+    }
+    if (period === "lastMonth") {
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      return getLocalDateStr(prev).substring(0, 7);
+    }
+    return null;
+  }
+  getFilteredIncomeHistory(period = "thisMonth") {
+    const list = this.settings.incomeHistory || [];
+    if (period === "all") return list;
+    const prefix = this.getIncomePeriodPrefix(period);
+    if (!prefix) return list;
+    return list.filter((entry) => (entry.date || "").startsWith(prefix));
+  }
+  getVariableIncomeSum(period = "thisMonth") {
+    return this.getFilteredIncomeHistory(period).reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+  }
+  async addIncomeEntry({ amount, source }) {
+    const parsedAmount = parseFloat(amount);
+    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+      new obsidian.Notice(t("noticeInvalidAmount"));
+      return false;
+    }
+    const cleanSource = (source || "").trim();
+    if (!cleanSource) {
+      new obsidian.Notice(t("noticeMissingIncomeSource"));
+      return false;
+    }
+    const now = /* @__PURE__ */ new Date();
+    const todayStr = getLocalDateStr(now);
+    const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const entry = {
+      id: "inc_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      amount: parsedAmount,
+      source: cleanSource,
+      date: todayStr,
+      time: timeStr,
+      timestamp: Date.now()
+    };
+    this.settings.incomeHistory.unshift(entry);
+    await this.saveSettings();
+    new obsidian.Notice(tf("noticeIncomeAdded", {
+      cur: this.settings.currency,
+      amount: parsedAmount.toFixed(2),
+      source: cleanSource
+    }));
+    return true;
+  }
+  async deleteIncomeEntry(id) {
+    this.settings.incomeHistory = (this.settings.incomeHistory || []).filter((e) => e.id !== id);
+    await this.saveSettings();
+    new obsidian.Notice(t("noticeIncomeDeleted"));
+  }
   async setMonthlyFixedExpenses(amount) {
     const raw = String(amount != null ? amount : "").trim();
     const parsed = raw === "" ? 0 : parseFloat(raw);
@@ -1314,6 +1450,8 @@ var FinancesDailyView = class extends obsidian.ItemView {
     this.captureMode = "expense";
     this.editingKpi = null;
     this.showFixedDrawer = false;
+    this.showIncomeDrawer = false;
+    this.incomePeriodFilter = "thisMonth";
     this.wishlistSort = this.plugin.settings.wishlistSort || "desc";
     this.wishlistFilter = this.plugin.settings.wishlistFilter && this.plugin.settings.wishlistFilter !== "all" ? this.plugin.settings.wishlistFilter : "pending";
     this.showSavingsHistory = false;
@@ -1340,10 +1478,12 @@ var FinancesDailyView = class extends obsidian.ItemView {
     this.renderQuickCapture(wrapper);
     const filteredTxs = this.getFilteredTransactions();
     this.renderKPIs(wrapper, filteredTxs);
+    if (this.showIncomeDrawer) {
+      this.renderIncomeHistoryDrawer(wrapper);
+    }
     if (this.showFixedDrawer) {
       this.renderFixedExpensesDrawer(wrapper);
     }
-    this.renderSavingsVault(wrapper);
     const layout = wrapper.createDiv({ cls: "fd-wheel-layout" });
     this.renderWheel(layout, filteredTxs);
     this.renderQuadrants(layout, filteredTxs);
@@ -1428,10 +1568,15 @@ var FinancesDailyView = class extends obsidian.ItemView {
     }
     c2.style.cursor = "pointer";
     c2.onclick = () => {
-      const svCard = document.querySelector(".fd-savings-card");
-      if (svCard) svCard.scrollIntoView({ behavior: "smooth" });
+      this.captureMode = "savings";
+      this.render();
+      const capEl = document.querySelector(".fd-quick-capture");
+      if (capEl) capEl.scrollIntoView({ behavior: "smooth" });
     };
-    const income = Number(this.plugin.settings.currentIncome) || 0;
+    const baseIncome = Number(this.plugin.settings.currentIncome) || 0;
+    const monthExtraIncome = this.plugin.getVariableIncomeSum("thisMonth");
+    const income = baseIncome + monthExtraIncome;
+    const incomeHistoryCount = (this.plugin.settings.incomeHistory || []).length;
     const fixedList = this.plugin.settings.fixedExpensesList || [];
     const fixed = fixedList.length > 0 ? this.plugin.computeFixedExpensesSum() : Number(this.plugin.settings.monthlyFixedExpenses) || 0;
     const netAfterFixed = income - fixed;
@@ -1461,7 +1606,14 @@ var FinancesDailyView = class extends obsidian.ItemView {
     }
     let incomeSubText = null;
     let incomeSubTone = "muted";
-    if (income > 0 || monthSpent > 0) {
+    if (monthExtraIncome > 0) {
+      incomeSubText = tf("incomeBasePlusExtra", {
+        cur,
+        fixed: baseIncome.toFixed(2),
+        extra: monthExtraIncome.toFixed(2)
+      });
+      incomeSubTone = "positive";
+    } else if (income > 0 || monthSpent > 0) {
       const signedVal = realMonthNet < 0 ? `-${cur}${Math.abs(realMonthNet).toFixed(2)}` : `${cur}${realMonthNet.toFixed(2)}`;
       incomeSubText = tf("netMonthAfterAll", { val: signedVal });
       incomeSubTone = realMonthNet >= 0 ? "positive" : "warning";
@@ -1472,6 +1624,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
       label: t("currentIncomeLabel"),
       editTitle: t("editIncomeTitle"),
       value: income,
+      editValue: baseIncome,
+      hasIncomeHistory: true,
+      incomeHistoryCount,
       badgeText: incomeBadgeText,
       badgeTone: incomeBadgeTone,
       subMetricText: incomeSubText,
@@ -1545,6 +1700,25 @@ var FinancesDailyView = class extends obsidian.ItemView {
     topRow.createDiv({ cls: "fd-kpi-label", text: cfg.label });
     if (!isEditing) {
       const topActions = topRow.createDiv({ cls: "fd-kpi-top-actions" });
+      if (cfg.hasIncomeHistory) {
+        const incBtn = topActions.createEl("button", {
+          cls: `fd-kpi-breakdown-btn ${this.showIncomeDrawer ? "active" : ""}`,
+          attr: {
+            type: "button",
+            title: cfg.incomeHistoryCount > 0 ? tf("incomeHistoryCount", { count: cfg.incomeHistoryCount }) : t("incomeHistoryBtn")
+          }
+        });
+        incBtn.appendChild(createUiSvgIcon("list", 12));
+        if (cfg.incomeHistoryCount > 0) {
+          incBtn.createSpan({ text: String(cfg.incomeHistoryCount) });
+        }
+        incBtn.onclick = (e) => {
+          e.stopPropagation();
+          this.editingKpi = null;
+          this.showIncomeDrawer = !this.showIncomeDrawer;
+          this.render();
+        };
+      }
       if (cfg.hasFixedBreakdown) {
         const listBtn = topActions.createEl("button", {
           cls: `fd-kpi-breakdown-btn ${this.showFixedDrawer ? "active" : ""}`,
@@ -1591,6 +1765,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
       card.onclick = startEdit;
     } else {
       const editRow = card.createDiv({ cls: "fd-kpi-inline-edit" });
+      const initialEditVal = cfg.editValue !== void 0 ? cfg.editValue : cfg.value;
       const input = editRow.createEl("input", {
         cls: "fd-kpi-inline-input",
         attr: {
@@ -1598,7 +1773,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
           step: "0.01",
           min: "0",
           placeholder: "0.00",
-          value: cfg.value > 0 ? String(cfg.value) : ""
+          value: initialEditVal > 0 ? String(initialEditVal) : ""
         }
       });
       const actions = editRow.createDiv({ cls: "fd-kpi-inline-actions" });
@@ -1659,6 +1834,137 @@ var FinancesDailyView = class extends obsidian.ItemView {
       const barFill = barBg.createDiv({ cls: `fd-kpi-mini-bar-fill fd-tone-${cfg.barTone}` });
       barFill.style.width = `${cfg.barPct}%`;
     }
+  }
+  renderIncomeHistoryDrawer(parent) {
+    const cur = this.plugin.settings.currency;
+    const period = this.incomePeriodFilter || "thisMonth";
+    const list = this.plugin.getFilteredIncomeHistory(period);
+    const periodTotal = this.plugin.getVariableIncomeSum(period);
+    const periodLabels = {
+      thisMonth: t("incomeFilterThisMonth"),
+      lastMonth: t("incomeFilterLastMonth"),
+      all: t("incomeFilterAll")
+    };
+    const drawer = parent.createDiv({ cls: "fd-fixed-drawer fd-income-drawer" });
+    const header = drawer.createDiv({ cls: "fd-fixed-drawer-header" });
+    const titleWrap = header.createDiv();
+    const titleEl = titleWrap.createEl("h4", { cls: "fd-fixed-drawer-title" });
+    appendIconLabel(titleEl, "wallet", t("incomeDrawerTitle"), 15);
+    titleWrap.createEl("p", { cls: "fd-fixed-drawer-sub", text: t("incomeDrawerSubtitle") });
+    const headerRight = header.createDiv({ cls: "fd-fixed-drawer-right" });
+    const totalBadge = headerRight.createDiv({ cls: "fd-fixed-total-pill fd-income-total-pill" });
+    totalBadge.createSpan({ text: `${tf("incomePeriodTotal", { period: periodLabels[period] })} ` });
+    totalBadge.createEl("strong", { text: `+${cur}${periodTotal.toFixed(2)}` });
+    const closeBtn = headerRight.createEl("button", {
+      cls: "fd-fixed-close-btn",
+      attr: { type: "button", title: t("closeLabel"), "aria-label": t("closeLabel") }
+    });
+    closeBtn.appendChild(createUiSvgIcon("x", 14));
+    closeBtn.onclick = () => {
+      this.showIncomeDrawer = false;
+      this.render();
+    };
+    const filterBar = drawer.createDiv({ cls: "fd-income-filter-bar" });
+    const filterTabs = filterBar.createDiv({ cls: "fd-income-filter-tabs" });
+    [
+      { key: "thisMonth", label: t("incomeFilterThisMonth") },
+      { key: "lastMonth", label: t("incomeFilterLastMonth") },
+      { key: "all", label: t("incomeFilterAll") }
+    ].forEach((opt) => {
+      const btn = filterTabs.createEl("button", {
+        cls: `fd-income-filter-btn ${period === opt.key ? "active" : ""}`,
+        attr: { type: "button" },
+        text: opt.label
+      });
+      btn.onclick = () => {
+        this.incomePeriodFilter = opt.key;
+        this.render();
+      };
+    });
+    filterBar.createSpan({
+      cls: "fd-income-count-hint",
+      text: tf("incomeEntriesCount", { count: list.length })
+    });
+    const formRow = drawer.createDiv({ cls: "fd-fixed-form-row" });
+    const amtInput = formRow.createEl("input", {
+      cls: "fd-input fd-amount-input",
+      attr: {
+        type: "number",
+        step: "0.01",
+        min: "0.01",
+        placeholder: tf("amountPlaceholder", { cur })
+      }
+    });
+    const sourceInput = formRow.createEl("input", {
+      cls: "fd-input",
+      attr: {
+        type: "text",
+        placeholder: t("incomeSourcePlaceholder")
+      }
+    });
+    const addBtn = formRow.createEl("button", {
+      cls: "fd-submit-btn fd-income-add-btn",
+      attr: { type: "button" },
+      text: t("registerIncomeBtn")
+    });
+    const handleAddIncome = async () => {
+      const ok = await this.plugin.addIncomeEntry({
+        amount: amtInput.value,
+        source: sourceInput.value
+      });
+      if (ok) {
+        amtInput.value = "";
+        sourceInput.value = "";
+        this.render();
+      }
+    };
+    addBtn.onclick = handleAddIncome;
+    amtInput.onkeydown = (e) => {
+      if (e.key === "Enter") sourceInput.focus();
+    };
+    sourceInput.onkeydown = (e) => {
+      if (e.key === "Enter") handleAddIncome();
+    };
+    const itemsWrap = drawer.createDiv({ cls: "fd-fixed-items-list" });
+    if (list.length === 0) {
+      itemsWrap.createDiv({ cls: "fd-fixed-empty", text: t("incomeEmptyHint") });
+      return;
+    }
+    list.forEach((entry) => {
+      const row = itemsWrap.createDiv({ cls: "fd-fixed-item-row fd-income-item-row" });
+      const left = row.createDiv({ cls: "fd-income-item-left" });
+      left.createSpan({ cls: "fd-fixed-item-name", text: entry.source });
+      left.createSpan({
+        cls: "fd-income-item-date",
+        text: `${entry.date}${entry.time ? " \xB7 " + entry.time : ""}`
+      });
+      const right = row.createDiv({ cls: "fd-fixed-item-right" });
+      right.createSpan({
+        cls: "fd-income-item-amount",
+        text: `+${cur}${Number(entry.amount).toFixed(2)}`
+      });
+      const delBtn = right.createEl("button", {
+        cls: "fd-delete-btn",
+        attr: { type: "button", title: t("deleteBtn"), "aria-label": t("deleteBtn") }
+      });
+      delBtn.appendChild(createUiSvgIcon("trash", 13));
+      delBtn.onclick = () => {
+        new ConfirmModal(this.app, {
+          title: t("confirmDeleteIncomeTitle"),
+          message: tf("confirmDeleteIncomeBody", {
+            source: entry.source,
+            cur,
+            amount: Number(entry.amount).toFixed(2)
+          }),
+          confirmText: t("deleteBtn"),
+          tone: "danger",
+          onConfirm: async () => {
+            await this.plugin.deleteIncomeEntry(entry.id);
+            this.render();
+          }
+        }).open();
+      };
+    });
   }
   renderFixedExpensesDrawer(parent) {
     const cur = this.plugin.settings.currency;
@@ -1910,18 +2216,75 @@ var FinancesDailyView = class extends obsidian.ItemView {
         this.render();
       }
     };
-    const isWishMode = this.captureMode === "wishlist";
-    this.renderCategorySelectorBlock(box, header, {
-      pillModeKey: isWishMode ? "wishlistPillMode" : "quickExpensePillMode",
-      getSelectedCat: () => isWishMode ? this.selectedWishCat : this.selectedFormCat,
-      setSelectedCat: (id) => {
-        if (isWishMode) {
-          this.selectedWishCat = id;
-        } else {
-          this.selectedFormCat = id;
-        }
-      }
+    const incomeCount = (this.plugin.settings.incomeHistory || []).length;
+    const incomeTab = modeTabs.createEl("button", {
+      cls: `fd-capture-mode-tab income ${this.captureMode === "income" ? "active" : ""}`,
+      attr: { type: "button" }
     });
+    const incIcon = incomeTab.createSpan({ cls: "fd-capture-tab-icon" });
+    incIcon.appendChild(createUiSvgIcon("wallet", 14));
+    incomeTab.createSpan({ text: t("tabExtraIncome") });
+    if (incomeCount > 0) {
+      incomeTab.createSpan({ cls: "fd-capture-tab-count", text: String(incomeCount) });
+    }
+    incomeTab.onclick = () => {
+      if (this.captureMode !== "income") {
+        this.captureMode = "income";
+        this.render();
+      }
+    };
+    const savingsTab = modeTabs.createEl("button", {
+      cls: `fd-capture-mode-tab savings ${this.captureMode === "savings" ? "active" : ""}`,
+      attr: { type: "button" }
+    });
+    const savIcon = savingsTab.createSpan({ cls: "fd-capture-tab-icon" });
+    savIcon.appendChild(createUiSvgIcon("vault", 14));
+    savingsTab.createSpan({ text: t("tabSavingsVault") });
+    savingsTab.onclick = () => {
+      this.captureMode = this.captureMode === "savings" ? "expense" : "savings";
+      this.render();
+    };
+    const fixedIncome = Number(this.plugin.settings.currentIncome) || 0;
+    const incomeGoal = Number(this.plugin.settings.incomeGoal) || 0;
+    const incomeGoalPct = incomeGoal > 0 ? Math.min(100, fixedIncome / incomeGoal * 100) : 0;
+    const incomeGoalTab = modeTabs.createEl("button", {
+      cls: `fd-capture-mode-tab income-goal ${this.captureMode === "incomeGoal" ? "active" : ""}`,
+      attr: { type: "button" }
+    });
+    const goalIcon = incomeGoalTab.createSpan({ cls: "fd-capture-tab-icon" });
+    goalIcon.appendChild(createUiSvgIcon("arrow-up-right", 14));
+    incomeGoalTab.createSpan({ text: t("tabIncomeGoal") });
+    if (incomeGoal > 0) {
+      incomeGoalTab.createSpan({ cls: "fd-capture-tab-count", text: `${incomeGoalPct.toFixed(0)}%` });
+    }
+    incomeGoalTab.onclick = () => {
+      this.captureMode = this.captureMode === "incomeGoal" ? "expense" : "incomeGoal";
+      this.render();
+    };
+    if (this.captureMode === "savings") {
+      const savWrap = box.createDiv({ cls: "fd-savings-in-capture" });
+      this.renderSavingsVault(savWrap);
+      return;
+    }
+    if (this.captureMode === "incomeGoal") {
+      this.renderIncomeGoalPanel(box);
+      return;
+    }
+    const isWishMode = this.captureMode === "wishlist";
+    const isIncomeMode = this.captureMode === "income";
+    if (!isIncomeMode) {
+      this.renderCategorySelectorBlock(box, header, {
+        pillModeKey: isWishMode ? "wishlistPillMode" : "quickExpensePillMode",
+        getSelectedCat: () => isWishMode ? this.selectedWishCat : this.selectedFormCat,
+        setSelectedCat: (id) => {
+          if (isWishMode) {
+            this.selectedWishCat = id;
+          } else {
+            this.selectedFormCat = id;
+          }
+        }
+      });
+    }
     const inputsRow = box.createDiv({ cls: "fd-capture-inputs" });
     const amountInput = inputsRow.createEl("input", {
       cls: "fd-input fd-amount-input",
@@ -1936,17 +2299,27 @@ var FinancesDailyView = class extends obsidian.ItemView {
       cls: "fd-input",
       attr: {
         type: "text",
-        placeholder: isWishMode ? t("wishConceptPlaceholder") : t("expenseConceptPlaceholder")
+        placeholder: isIncomeMode ? t("incomeSourcePlaceholder") : isWishMode ? t("wishConceptPlaceholder") : t("expenseConceptPlaceholder")
       }
     });
     const submitBtn = inputsRow.createEl("button", {
-      cls: isWishMode ? "fd-submit-btn fd-wish-add-btn" : "fd-submit-btn",
-      text: isWishMode ? t("addWishBtn") : t("registerExpenseBtn")
+      cls: isIncomeMode ? "fd-submit-btn fd-income-add-btn" : isWishMode ? "fd-submit-btn fd-wish-add-btn" : "fd-submit-btn",
+      text: isIncomeMode ? t("registerIncomeBtn") : isWishMode ? t("addWishBtn") : t("registerExpenseBtn")
     });
     const handleSubmit = async () => {
       const val = amountInput.value;
       const conc = conceptInput.value;
-      if (isWishMode) {
+      if (isIncomeMode) {
+        const ok = await this.plugin.addIncomeEntry({
+          amount: val,
+          source: conc
+        });
+        if (ok) {
+          amountInput.value = "";
+          conceptInput.value = "";
+          this.render();
+        }
+      } else if (isWishMode) {
         const res = await this.plugin.addWishlistItem({
           amount: val,
           concept: conc,
@@ -1977,6 +2350,66 @@ var FinancesDailyView = class extends obsidian.ItemView {
     amountInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") conceptInput.focus();
     });
+  }
+  renderIncomeGoalPanel(box) {
+    const cur = this.plugin.settings.currency;
+    const fixedIncome = Number(this.plugin.settings.currentIncome) || 0;
+    const incomeGoal = Number(this.plugin.settings.incomeGoal) || 0;
+    const rawPct = incomeGoal > 0 ? fixedIncome / incomeGoal * 100 : 0;
+    const barPct = Math.min(100, rawPct);
+    const panel = box.createDiv({ cls: "fd-income-goal-panel" });
+    const top = panel.createDiv({ cls: "fd-income-goal-top" });
+    const titleWrap = top.createDiv();
+    const titleEl = titleWrap.createEl("h4", { cls: "fd-income-goal-title" });
+    appendIconLabel(titleEl, "arrow-up-right", t("incomeGoalTitle"), 15);
+    titleWrap.createEl("p", { cls: "fd-income-goal-sub", text: t("incomeGoalSubtitle") });
+    const formRow = panel.createDiv({ cls: "fd-capture-inputs fd-income-goal-form" });
+    const goalInput = formRow.createEl("input", {
+      cls: "fd-input fd-amount-input",
+      attr: {
+        type: "number",
+        step: "0.01",
+        min: "0",
+        placeholder: tf("incomeGoalPlaceholder", { cur }),
+        value: incomeGoal > 0 ? String(incomeGoal) : ""
+      }
+    });
+    const saveBtn = formRow.createEl("button", {
+      cls: "fd-submit-btn fd-income-goal-save-btn",
+      attr: { type: "button" },
+      text: t("incomeGoalSaveBtn")
+    });
+    const handleSaveGoal = async () => {
+      const ok = await this.plugin.setIncomeGoal(goalInput.value);
+      if (ok) {
+        this.render();
+      }
+    };
+    saveBtn.onclick = handleSaveGoal;
+    goalInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSaveGoal();
+    });
+    if (incomeGoal > 0) {
+      const progressWrap = panel.createDiv({ cls: "fd-income-goal-progress-wrap" });
+      const progressHeader = progressWrap.createDiv({ cls: "fd-income-goal-progress-header" });
+      progressHeader.createSpan({
+        cls: "fd-income-goal-progress-label",
+        text: tf("incomeGoalProgress", {
+          pct: rawPct.toFixed(1),
+          cur,
+          fixed: fixedIncome.toFixed(2),
+          goal: incomeGoal.toFixed(2)
+        })
+      });
+      const barBg = progressWrap.createDiv({ cls: "fd-income-goal-bar-bg" });
+      const barFill = barBg.createDiv({ cls: "fd-income-goal-bar-fill" });
+      barFill.style.width = `${barPct}%`;
+    } else {
+      panel.createDiv({
+        cls: "fd-income-goal-empty",
+        text: tf("incomeGoalEmptyHint", { cur })
+      });
+    }
   }
   renderCategorySelectorBlock(box, headerContainer, opts) {
     const modeSwitch = headerContainer.createDiv({ cls: "fd-pill-mode-switch" });
