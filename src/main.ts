@@ -631,8 +631,10 @@ function renderModalCategoryPills(container, initialCatId, onSelect) {
         p.style.borderColor = match.color;
       } else {
         p.removeClass("selected");
-        p.style.background = "var(--background-primary)";
-        p.style.borderColor = "var(--background-modifier-border)";
+        p.setCssProps({
+          background: "var(--background-primary)",
+          borderColor: "var(--background-modifier-border)"
+        });
       }
     });
   };
@@ -1548,7 +1550,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     const c2 = kpiGrid.createDiv({ cls: "fd-kpi-card fd-kpi-savings" });
     c2.createDiv({ cls: "fd-kpi-label", text: t("savingsVaultKpiLabel") });
     const c2Val = c2.createDiv({ cls: "fd-kpi-value fd-savings-val", text: `${cur} ${savingsBal.toFixed(2)}` });
-    c2Val.style.color = "#10B981";
+    c2Val.setCssProps({ color: "#10B981" });
     const c2Badge = c2.createDiv({ cls: "fd-kpi-badge" });
     if (savingsGoal > 0) {
       appendIconLabel(c2Badge, "target", tf("savingsGoalProgress", {
@@ -1559,7 +1561,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     } else {
       appendIconLabel(c2Badge, "vault", t("savingsAvailableBadge"), 12);
     }
-    c2.style.cursor = "pointer";
+    c2.setCssProps({ cursor: "pointer" });
     c2.onclick = () => {
       this.captureMode = "savings";
       this.render();
@@ -2481,8 +2483,10 @@ var FinancesDailyView = class extends obsidian.ItemView {
         p.style.borderColor = c.color;
       } else {
         p.removeClass("selected");
-        p.style.background = "var(--background-primary)";
-        p.style.borderColor = "var(--background-modifier-border)";
+        p.setCssProps({
+          background: "var(--background-primary)",
+          borderColor: "var(--background-modifier-border)"
+        });
       }
     });
   }
