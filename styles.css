@@ -1212,6 +1212,34 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
+.fd-wishlist-box.is-collapsed,
+.fd-ledger-box.is-collapsed {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  gap: 0;
+}
+
+.fd-section-toggle-btn {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.fd-section-toggle-btn:hover {
+  color: var(--text-normal);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--background-modifier-hover);
+}
+
 .fd-wishlist-header {
   display: flex;
   align-items: center;
@@ -1326,8 +1354,8 @@
 }
 
 .fd-filter-chip {
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
   border-radius: 8px;
   padding: 5px 10px;
   font-size: 11px;
@@ -1341,14 +1369,15 @@
 }
 
 .fd-filter-chip:hover {
-  background: var(--background-modifier-hover);
   color: var(--text-normal);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .fd-filter-chip.active {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--background-modifier-border);
-  color: var(--text-normal);
+  background: var(--interactive-accent);
+  color: #FFFFFF;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
 }
 
 /* Wishlist Mini Buscador */
@@ -1455,6 +1484,25 @@
 .fd-wish-item.bought {
   background: rgba(16, 185, 129, 0.03);
   border-color: rgba(16, 185, 129, 0.25);
+}
+
+.fd-wish-item.pinned {
+  background: rgba(99, 102, 241, 0.06);
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: inset 3px 0 0 var(--interactive-accent);
+}
+
+.fd-pinned-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.16);
+  color: var(--interactive-accent);
+  border: 1px solid rgba(99, 102, 241, 0.35);
 }
 
 .fd-wish-left {
@@ -1629,6 +1677,16 @@
   background: rgba(99, 102, 241, 0.14);
 }
 
+.fd-row-action-btn.pin:hover {
+  color: var(--interactive-accent);
+  background: rgba(99, 102, 241, 0.14);
+}
+
+.fd-row-action-btn.pin.is-pinned {
+  color: var(--interactive-accent);
+  background: rgba(99, 102, 241, 0.18);
+}
+
 /* ─── LEDGER (HISTORIAL DE GASTOS) ────────────────────────────────────────── */
 .fd-ledger-box {
   background: var(--background-secondary);
@@ -1646,6 +1704,13 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.fd-ledger-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .fd-ledger-title {

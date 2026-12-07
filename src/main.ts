@@ -139,10 +139,21 @@ var I18N = {
     clearSearchTitle: "Clear search",
     viewFilterLabel: "View:",
     viewPendingTab: "To Buy ({count})",
+    viewPinnedTab: "Pinned ({count})",
     viewBoughtTab: "Purchased ({count})",
     wishEmptySearch: 'No planned purchases matching "{query}".',
     wishEmptyPending: "No pending purchases in your wishlist! Add one above.",
+    wishEmptyPinned: "No pinned items yet. Click the pin icon on any wish to pin it to the top.",
     wishEmptyBought: "You have not moved any planned purchases into the wheel yet.",
+    pinWishTitle: "Pin to top",
+    unpinWishTitle: "Unpin item",
+    pinnedBadge: "Pinned",
+    hideSectionBtn: "Hide",
+    showSectionBtn: "Show",
+    hideWishlistTitle: "Hide wishlist",
+    showWishlistTitle: "Show wishlist",
+    hideLedgerTitle: "Hide expense history",
+    showLedgerTitle: "Show expense history",
     chkBuyTitle: "Mark as purchased: moves straight to the Expense Wheel",
     wishStatusBought: "Purchased on {date} (In Expense Wheel)",
     wishStatusBoughtSavings: "Purchased on {date} (Via Savings)",
@@ -231,6 +242,8 @@ var I18N = {
     noticeExpenseDeleted: "Expense deleted",
     noticeWishAdded: '"{concept}" added to Wishlist in {icon} {name}',
     noticeWishUpdated: "Wishlist item updated: {concept}",
+    noticeWishPinned: '"{concept}" pinned to top',
+    noticeWishUnpinned: '"{concept}" unpinned',
     noticeWishBought: '"{concept}" purchased: added to the Expense Wheel in {icon} {name}',
     noticeWishBoughtSavings: '"{concept}" purchased from Savings ({cur}{amount}) and added to the Wheel',
     noticeWishReturned: '"{concept}" returned to pending purchases',
@@ -384,10 +397,21 @@ var I18N = {
     clearSearchTitle: "Limpiar b\xFAsqueda",
     viewFilterLabel: "Ver:",
     viewPendingTab: "Por Comprar ({count})",
+    viewPinnedTab: "Fijados ({count})",
     viewBoughtTab: "Comprados ({count})",
     wishEmptySearch: 'No se encontraron compras planificadas que coincidan con "{query}".',
     wishEmptyPending: "\xA1No tienes compras pendientes en tu lista de deseos! Agrega una arriba.",
+    wishEmptyPinned: "No tienes deseos fijados a\xFAn. Usa el \xEDcono de pin en cualquier art\xEDculo para fijarlo arriba.",
     wishEmptyBought: "A\xFAn no has pasado compras a la cola de gastos general desde tu lista de deseos.",
+    pinWishTitle: "Fijar arriba",
+    unpinWishTitle: "Desfijar art\xEDculo",
+    pinnedBadge: "Fijado",
+    hideSectionBtn: "Ocultar",
+    showSectionBtn: "Mostrar",
+    hideWishlistTitle: "Ocultar lista de deseos",
+    showWishlistTitle: "Mostrar lista de deseos",
+    hideLedgerTitle: "Ocultar historial de gastos",
+    showLedgerTitle: "Mostrar historial de gastos",
     chkBuyTitle: "Marcar como comprado: pasa inmediatamente a la cola de gastos general",
     wishStatusBought: "Comprado el {date} (En Cola de Gastos)",
     wishStatusBoughtSavings: "Comprado el {date} (Con Ahorros)",
@@ -476,6 +500,8 @@ var I18N = {
     noticeExpenseDeleted: "Gasto eliminado correctamente",
     noticeWishAdded: '"{concept}" agregado a la Wishlist en {icon} {name}',
     noticeWishUpdated: "Deseo actualizado: {concept}",
+    noticeWishPinned: '"{concept}" fijado arriba',
+    noticeWishUnpinned: '"{concept}" desfijado',
     noticeWishBought: '"{concept}" comprado: pas\xF3 a la cola de gastos general en {icon} {name}',
     noticeWishBoughtSavings: '"{concept}" comprado con Ahorros ({cur}{amount}) y a\xF1adido a la Rueda',
     noticeWishReturned: '"{concept}" devuelto a la lista de compras pendientes',
@@ -608,6 +634,17 @@ function createUiSvgIcon(kind, size = 14) {
     addShape("circle", { cx: 12, cy: 12, r: 10 });
     addShape("line", { x1: 12, x2: 12, y1: 8, y2: 12 });
     addShape("line", { x1: 12, x2: 12.01, y1: 16, y2: 16 });
+  } else if (kind === "pin") {
+    addShape("path", { d: "M12 17v5" });
+    addShape("path", { d: "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" });
+  } else if (kind === "eye") {
+    addShape("path", { d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" });
+    addShape("circle", { cx: 12, cy: 12, r: 3 });
+  } else if (kind === "eye-off") {
+    addShape("path", { d: "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" });
+    addShape("path", { d: "M14.084 14.158a3 3 0 0 1-4.242-4.242" });
+    addShape("path", { d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" });
+    addShape("path", { d: "m2 2 20 20" });
   }
   return svg;
 }
@@ -706,7 +743,9 @@ var DEFAULT_SETTINGS = {
   wishlistSort: "desc",
   // 'desc' | 'asc' | 'recent' | 'category'
   wishlistFilter: "pending",
-  // 'pending' | 'bought'
+  // 'pending' | 'pinned' | 'bought'
+  wishlistCollapsed: false,
+  ledgerCollapsed: false,
   quickExpensePillMode: "full",
   // 'full' | 'emoji'
   wishlistPillMode: "full",
@@ -793,6 +832,8 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     if (!this.settings.wishlistFilter || this.settings.wishlistFilter === "all") {
       this.settings.wishlistFilter = "pending";
     }
+    this.settings.wishlistCollapsed = !!this.settings.wishlistCollapsed;
+    this.settings.ledgerCollapsed = !!this.settings.ledgerCollapsed;
     if (!this.settings.quickExpensePillMode) {
       this.settings.quickExpensePillMode = "full";
     }
@@ -962,6 +1003,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
       txId: null,
       paidFromSavings: false,
       savingsEntryId: null,
+      pinned: false,
       createdAt: Date.now(),
       createdDate: getLocalDateStr(now)
     };
@@ -1131,6 +1173,14 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     this.settings.wishlist = (this.settings.wishlist || []).filter((w) => w.id !== id);
     await this.saveSettings();
     new obsidian.Notice(t("noticeWishDeleted"));
+  }
+  async togglePinWishlistItem(id) {
+    const item = (this.settings.wishlist || []).find((w) => w.id === id);
+    if (!item) return false;
+    item.pinned = !item.pinned;
+    await this.saveSettings();
+    new obsidian.Notice(tf(item.pinned ? "noticeWishPinned" : "noticeWishUnpinned", { concept: item.concept }));
+    return item.pinned;
   }
   // ─── CAJA DE AHORROS METHODS ─────────────────────────────────────────────
   async depositSavings({ amount, note, recordAsExpense }) {
@@ -2037,6 +2087,18 @@ var FinancesDailyView = class extends obsidian.ItemView {
         cls: "fd-fixed-item-amount",
         text: `${cur}${Number(item.amount).toFixed(2)}`
       });
+      if (!isBought) {
+        const pinBtnTitle = t(isPinned ? "unpinWishTitle" : "pinWishTitle");
+        const pinBtn = right.createEl("button", {
+          cls: `fd-row-action-btn pin ${isPinned ? "is-pinned" : ""}`,
+          attr: { type: "button", title: pinBtnTitle, "aria-label": pinBtnTitle }
+        });
+        pinBtn.appendChild(createUiSvgIcon("pin", 13));
+        pinBtn.onclick = async () => {
+          await this.plugin.togglePinWishlistItem(item.id);
+          this.render();
+        };
+      }
       const editBtn = right.createEl("button", {
         cls: "fd-row-action-btn edit",
         attr: { type: "button", title: t("editItemTitle"), "aria-label": t("editItemTitle") }
@@ -2663,7 +2725,8 @@ var FinancesDailyView = class extends obsidian.ItemView {
   // ─── WISHLIST & COMPRAS PLANIFICADAS ACUMULADAS (8 CUADRANTES) ───────────
   renderWishlist(parent) {
     const cur = this.plugin.settings.currency;
-    const box = parent.createDiv({ cls: "fd-wishlist-box" });
+    const isCollapsed = !!this.plugin.settings.wishlistCollapsed;
+    const box = parent.createDiv({ cls: `fd-wishlist-box ${isCollapsed ? "is-collapsed" : ""}` });
     const header = box.createDiv({ cls: "fd-wishlist-header" });
     const titleGroup = header.createDiv({ cls: "fd-wishlist-title-group" });
     const title = titleGroup.createEl("h3", { cls: "fd-wishlist-title" });
@@ -2671,6 +2734,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     titleGroup.createEl("p", { cls: "fd-wishlist-subtitle", text: t("wishlistHeaderSubtitle") });
     const wishlist = this.plugin.settings.wishlist || [];
     const pendingItems = wishlist.filter((w) => !w.bought);
+    const pinnedItems = pendingItems.filter((w) => !!w.pinned);
     const boughtItems = wishlist.filter((w) => w.bought);
     const pendingTotal = pendingItems.reduce((acc, w) => acc + (Number(w.amount) || 0), 0);
     const boughtTotal = boughtItems.reduce((acc, w) => acc + (Number(w.amount) || 0), 0);
@@ -2681,6 +2745,21 @@ var FinancesDailyView = class extends obsidian.ItemView {
     const bBadge = statsRow.createDiv({ cls: "fd-wish-stat-pill bought" });
     appendIconLabel(bBadge, "check-circle", `${t("wishInWheelStat")} `, 12);
     bBadge.createEl("strong", { text: `${cur}${boughtTotal.toFixed(2)} (${boughtItems.length})` });
+    const toggleVisBtn = statsRow.createEl("button", {
+      cls: "fd-section-toggle-btn",
+      attr: {
+        type: "button",
+        title: t(isCollapsed ? "showWishlistTitle" : "hideWishlistTitle"),
+        "aria-expanded": String(!isCollapsed)
+      }
+    });
+    appendIconLabel(toggleVisBtn, isCollapsed ? "eye" : "eye-off", t(isCollapsed ? "showSectionBtn" : "hideSectionBtn"), 12);
+    toggleVisBtn.onclick = async () => {
+      this.plugin.settings.wishlistCollapsed = !this.plugin.settings.wishlistCollapsed;
+      await this.plugin.saveSettings();
+      this.render();
+    };
+    if (isCollapsed) return;
     const toolbar = box.createDiv({ cls: "fd-wishlist-toolbar" });
     const sortGroup = toolbar.createDiv({ cls: "fd-toolbar-group" });
     sortGroup.createSpan({ cls: "fd-toolbar-label", text: t("sortByLabel") });
@@ -2743,6 +2822,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     if (currentF === "all") currentF = "pending";
     const filterTabs = [
       { key: "pending", icon: "hourglass", label: tf("viewPendingTab", { count: pendingItems.length }) },
+      { key: "pinned", icon: "pin", label: tf("viewPinnedTab", { count: pinnedItems.length }) },
       { key: "bought", icon: "check-circle", label: tf("viewBoughtTab", { count: boughtItems.length }) }
     ];
     filterTabs.forEach((f) => {
@@ -2770,19 +2850,26 @@ var FinancesDailyView = class extends obsidian.ItemView {
     if (f === "all") f = "pending";
     if (f === "pending") {
       list = list.filter((w) => !w.bought);
+    } else if (f === "pinned") {
+      list = list.filter((w) => !w.bought && !!w.pinned);
     } else if (f === "bought") {
       list = list.filter((w) => w.bought);
     }
     const sortMode = this.wishlistSort || this.plugin.settings.wishlistSort || "desc";
-    if (sortMode === "desc") {
-      list.sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
-    } else if (sortMode === "asc") {
-      list.sort((a, b) => (Number(a.amount) || 0) - (Number(b.amount) || 0));
-    } else if (sortMode === "recent") {
-      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    } else if (sortMode === "category") {
-      list.sort((a, b) => (a.categoryName || "").localeCompare(b.categoryName || ""));
-    }
+    list.sort((a, b) => {
+      const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+      if (pinDiff !== 0) return pinDiff;
+      if (sortMode === "desc") {
+        return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+      } else if (sortMode === "asc") {
+        return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+      } else if (sortMode === "recent") {
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      } else if (sortMode === "category") {
+        return (a.categoryName || "").localeCompare(b.categoryName || "");
+      }
+      return 0;
+    });
     if (this.wishlistSearchQuery) {
       const q = this.wishlistSearchQuery.toLowerCase();
       list = list.filter((w) => {
@@ -2796,6 +2883,8 @@ var FinancesDailyView = class extends obsidian.ItemView {
       const empty = container.createDiv({ cls: "fd-empty-state" });
       if (this.wishlistSearchQuery) {
         empty.setText(tf("wishEmptySearch", { query: this.wishlistSearchQuery }));
+      } else if (f === "pinned") {
+        empty.setText(t("wishEmptyPinned"));
       } else if (f === "pending") {
         empty.setText(t("wishEmptyPending"));
       } else {
@@ -2811,9 +2900,10 @@ var FinancesDailyView = class extends obsidian.ItemView {
     list.forEach((item) => {
       const cat = CATEGORIES.find((c) => c.id === item.categoryId) || CATEGORIES[0];
       const isBought = !!item.bought;
+      const isPinned = !isBought && !!item.pinned;
       const itemAmt = Number(item.amount) || 0;
       const row = container.createDiv({
-        cls: `fd-wish-item ${isBought ? "bought" : "pending"}`
+        cls: `fd-wish-item ${isBought ? "bought" : "pending"} ${isPinned ? "pinned" : ""}`
       });
       const left = row.createDiv({ cls: "fd-wish-left" });
       if (!isBought) {
@@ -2852,6 +2942,10 @@ var FinancesDailyView = class extends obsidian.ItemView {
           text: tf(boughtKey, { date: item.boughtDate || "" })
         });
       } else {
+        if (isPinned) {
+          const pinBadge = metaEl.createSpan({ cls: "fd-pinned-badge" });
+          appendIconLabel(pinBadge, "pin", t("pinnedBadge"), 10);
+        }
         metaEl.createSpan({ cls: "fd-status-badge pending", text: t("wishStatusPending") });
         if (income > 0 && freeAfterFixed >= itemAmt) {
           const affBadge = metaEl.createSpan({ cls: "fd-afford-badge margin" });
@@ -2900,6 +2994,18 @@ var FinancesDailyView = class extends obsidian.ItemView {
           this.render();
         };
       }
+      if (!isBought) {
+        const pinBtnTitle = t(isPinned ? "unpinWishTitle" : "pinWishTitle");
+        const pinBtn = right.createEl("button", {
+          cls: `fd-row-action-btn pin ${isPinned ? "is-pinned" : ""}`,
+          attr: { type: "button", title: pinBtnTitle, "aria-label": pinBtnTitle }
+        });
+        pinBtn.appendChild(createUiSvgIcon("pin", 13));
+        pinBtn.onclick = async () => {
+          await this.plugin.togglePinWishlistItem(item.id);
+          this.render();
+        };
+      }
       const editBtn = right.createEl("button", {
         cls: "fd-row-action-btn edit",
         attr: { type: "button", title: t("editItemTitle"), "aria-label": t("editItemTitle") }
@@ -2937,44 +3043,63 @@ var FinancesDailyView = class extends obsidian.ItemView {
   }
   // ─── LEDGER (HISTORIAL DE GASTOS) ────────────────────────────────────────
   renderLedger(parent, txs) {
-    const box = parent.createDiv({ cls: "fd-ledger-box" });
+    const isCollapsed = !!this.plugin.settings.ledgerCollapsed;
+    const box = parent.createDiv({ cls: `fd-ledger-box ${isCollapsed ? "is-collapsed" : ""}` });
     const header = box.createDiv({ cls: "fd-ledger-header" });
     const title = header.createDiv({ cls: "fd-ledger-title" });
     const filterCatObj = CATEGORIES.find((c) => c.id === this.selectedCatFilter);
     const titleLabel = filterCatObj ? tf("ledgerTitleFiltered", { icon: filterCatObj.icon, name: filterCatObj.name }) : t("ledgerTitleDefault");
     appendIconLabel(title, "list", titleLabel, 15);
-    const searchWrap = header.createDiv({ cls: "fd-ledger-search-wrap" });
-    const searchIcon = searchWrap.createSpan({ cls: "fd-ledger-search-icon" });
-    searchIcon.appendChild(createUiSvgIcon("search", 14));
-    const searchInput = searchWrap.createEl("input", {
-      cls: "fd-search-input",
-      attr: {
-        type: "text",
-        placeholder: t("ledgerSearchPlaceholder")
-      }
-    });
-    searchInput.value = this.searchQuery;
-    const clearBtn = searchWrap.createEl("button", {
-      cls: `fd-wishlist-search-clear ${this.searchQuery ? "visible" : ""}`,
-      attr: { type: "button", title: t("clearSearchTitle"), "aria-label": t("clearSearchTitle") }
-    });
-    clearBtn.appendChild(createUiSvgIcon("x", 12));
-    searchInput.oninput = (e) => {
-      this.searchQuery = e.target.value;
-      if (this.searchQuery.trim()) {
-        clearBtn.addClass("visible");
-      } else {
+    const headerRight = header.createDiv({ cls: "fd-ledger-header-right" });
+    if (!isCollapsed) {
+      const searchWrap = headerRight.createDiv({ cls: "fd-ledger-search-wrap" });
+      const searchIcon = searchWrap.createSpan({ cls: "fd-ledger-search-icon" });
+      searchIcon.appendChild(createUiSvgIcon("search", 14));
+      const searchInput = searchWrap.createEl("input", {
+        cls: "fd-search-input",
+        attr: {
+          type: "text",
+          placeholder: t("ledgerSearchPlaceholder")
+        }
+      });
+      searchInput.value = this.searchQuery;
+      const clearBtn = searchWrap.createEl("button", {
+        cls: `fd-wishlist-search-clear ${this.searchQuery ? "visible" : ""}`,
+        attr: { type: "button", title: t("clearSearchTitle"), "aria-label": t("clearSearchTitle") }
+      });
+      clearBtn.appendChild(createUiSvgIcon("x", 12));
+      searchInput.oninput = (e) => {
+        this.searchQuery = e.target.value;
+        if (this.searchQuery.trim()) {
+          clearBtn.addClass("visible");
+        } else {
+          clearBtn.removeClass("visible");
+        }
+        this.renderLedgerList(listWrap, txs);
+      };
+      clearBtn.onclick = () => {
+        this.searchQuery = "";
+        searchInput.value = "";
         clearBtn.removeClass("visible");
+        this.renderLedgerList(listWrap, txs);
+        searchInput.focus();
+      };
+    }
+    const toggleVisBtn = headerRight.createEl("button", {
+      cls: "fd-section-toggle-btn",
+      attr: {
+        type: "button",
+        title: t(isCollapsed ? "showLedgerTitle" : "hideLedgerTitle"),
+        "aria-expanded": String(!isCollapsed)
       }
-      this.renderLedgerList(listWrap, txs);
+    });
+    appendIconLabel(toggleVisBtn, isCollapsed ? "eye" : "eye-off", t(isCollapsed ? "showSectionBtn" : "hideSectionBtn"), 12);
+    toggleVisBtn.onclick = async () => {
+      this.plugin.settings.ledgerCollapsed = !this.plugin.settings.ledgerCollapsed;
+      await this.plugin.saveSettings();
+      this.render();
     };
-    clearBtn.onclick = () => {
-      this.searchQuery = "";
-      searchInput.value = "";
-      clearBtn.removeClass("visible");
-      this.renderLedgerList(listWrap, txs);
-      searchInput.focus();
-    };
+    if (isCollapsed) return;
     const listWrap = box.createDiv({ cls: "fd-ledger-list" });
     this.renderLedgerList(listWrap, txs);
   }
@@ -3016,6 +3141,18 @@ var FinancesDailyView = class extends obsidian.ItemView {
       dateText.setText(`${item.date} \u2022 ${item.time}${suffix}`);
       const right = row.createDiv({ cls: "fd-item-right" });
       right.createDiv({ cls: "fd-item-amount", text: `-${cur}${Number(item.amount).toFixed(2)}` });
+      if (!isBought) {
+        const pinBtnTitle = t(isPinned ? "unpinWishTitle" : "pinWishTitle");
+        const pinBtn = right.createEl("button", {
+          cls: `fd-row-action-btn pin ${isPinned ? "is-pinned" : ""}`,
+          attr: { type: "button", title: pinBtnTitle, "aria-label": pinBtnTitle }
+        });
+        pinBtn.appendChild(createUiSvgIcon("pin", 13));
+        pinBtn.onclick = async () => {
+          await this.plugin.togglePinWishlistItem(item.id);
+          this.render();
+        };
+      }
       const editBtn = right.createEl("button", {
         cls: "fd-row-action-btn edit",
         attr: { type: "button", title: t("editItemTitle"), "aria-label": t("editItemTitle") }
