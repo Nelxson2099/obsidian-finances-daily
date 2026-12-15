@@ -38,6 +38,7 @@ var I18N = {
     filterAll: "All",
     totalSpentLabel: "Total Spent",
     txCountSuffix: "transaction(s)",
+    spentOfFreePct: "{pct}% of free margin",
     savingsVaultKpiLabel: "Savings Vault",
     savingsGoalProgress: "{pct}% of goal ({cur}{goal})",
     savingsAvailableBadge: "Available reserve",
@@ -296,6 +297,7 @@ var I18N = {
     filterAll: "Todo",
     totalSpentLabel: "Total Gastado",
     txCountSuffix: "transaccion(es)",
+    spentOfFreePct: "{pct}% del margen libre",
     savingsVaultKpiLabel: "Caja de Ahorros",
     savingsGoalProgress: "{pct}% de meta ({cur}{goal})",
     savingsAvailableBadge: "Fondo disponible",
@@ -645,8 +647,53 @@ function createUiSvgIcon(kind, size = 14) {
     addShape("path", { d: "M14.084 14.158a3 3 0 0 1-4.242-4.242" });
     addShape("path", { d: "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" });
     addShape("path", { d: "m2 2 20 20" });
+  } else if (kind === "trending-up") {
+    addShape("polyline", { points: "22 7 13.5 15.5 8.5 10.5 2 17" });
+    addShape("polyline", { points: "16 7 22 7 22 13" });
+  } else if (kind === "activity") {
+    addShape("polyline", { points: "22 12 18 12 15 21 9 3 6 12 2 12" });
+  } else if (kind === "gamepad") {
+    addShape("line", { x1: 6, x2: 10, y1: 12, y2: 12 });
+    addShape("line", { x1: 8, x2: 8, y1: 10, y2: 14 });
+    addShape("line", { x1: 15, x2: 15.01, y1: 13, y2: 13 });
+    addShape("line", { x1: 18, x2: 18.01, y1: 11, y2: 11 });
+    addShape("rect", { width: 20, height: 12, x: 2, y: 6, rx: 2 });
+  } else if (kind === "compass") {
+    addShape("circle", { cx: 12, cy: 12, r: 10 });
+    addShape("polygon", { points: "16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" });
+  } else if (kind === "briefcase") {
+    addShape("rect", { width: 20, height: 14, x: 2, y: 7, rx: 2, ry: 2 });
+    addShape("path", { d: "M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" });
+  } else if (kind === "heart") {
+    addShape("path", { d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" });
+  } else if (kind === "users") {
+    addShape("path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" });
+    addShape("circle", { cx: 9, cy: 7, r: 4 });
+    addShape("path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" });
+    addShape("path", { d: "M16 3.13a4 4 0 0 1 0 7.75" });
+  } else if (kind === "home") {
+    addShape("path", { d: "m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" });
+    addShape("polyline", { points: "9 22 9 12 15 12 15 22" });
+  } else if (kind === "coins") {
+    addShape("circle", { cx: 8, cy: 8, r: 6 });
+    addShape("path", { d: "M18.09 10.37A6 6 0 1 1 10.34 18" });
+    addShape("path", { d: "M7 6h1v4" });
+    addShape("path", { d: "m16.71 13.88.7.71-2.82 2.82" });
   }
   return svg;
+}
+function getCategorySvgKind(catId) {
+  const map = {
+    salud: "activity",
+    ocio: "gamepad",
+    desarrollo: "compass",
+    profesion: "briefcase",
+    amor: "heart",
+    amigos: "users",
+    familia: "home",
+    finanzas: "coins"
+  };
+  return map[catId] || "tag";
 }
 function appendIconLabel(el, iconKind, labelText, size = 13) {
   const iconWrap = el.createSpan({ cls: "fd-btn-icon" });
@@ -1570,7 +1617,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
     return (this.plugin.settings.transactions || []).filter((tx) => (tx.date || "").startsWith(currentYearMonth)).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
   }
   renderKPIs(parent, txs) {
-    const kpiGrid = parent.createDiv({ cls: "fd-kpi-grid" });
+    const kpiBento = parent.createDiv({ cls: "fd-kpi-bento" });
+    const primaryRow = kpiBento.createDiv({ cls: "fd-kpi-row fd-kpi-row-primary" });
+    const secondaryRow = kpiBento.createDiv({ cls: "fd-kpi-row fd-kpi-row-secondary" });
     const cur = this.plugin.settings.currency;
     const total = txs.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
     const count = txs.length;
@@ -1590,34 +1639,8 @@ var FinancesDailyView = class extends obsidian.ItemView {
       }
     }
     const topCat = CATEGORIES.find((c) => c.id === topCatId) || CATEGORIES[0];
-    const c1 = kpiGrid.createDiv({ cls: "fd-kpi-card" });
-    c1.createDiv({ cls: "fd-kpi-label", text: t("totalSpentLabel") });
-    c1.createDiv({ cls: "fd-kpi-value", text: `${cur} ${total.toFixed(2)}` });
-    const c1Badge = c1.createDiv({ cls: "fd-kpi-badge" });
-    appendIconLabel(c1Badge, "receipt", `${count} ${t("txCountSuffix")}`, 12);
     const savingsBal = Number(this.plugin.settings.savingsBalance) || 0;
     const savingsGoal = Number(this.plugin.settings.savingsGoal) || 0;
-    const c2 = kpiGrid.createDiv({ cls: "fd-kpi-card fd-kpi-savings" });
-    c2.createDiv({ cls: "fd-kpi-label", text: t("savingsVaultKpiLabel") });
-    const c2Val = c2.createDiv({ cls: "fd-kpi-value fd-savings-val", text: `${cur} ${savingsBal.toFixed(2)}` });
-    c2Val.setCssProps({ color: "#10B981" });
-    const c2Badge = c2.createDiv({ cls: "fd-kpi-badge" });
-    if (savingsGoal > 0) {
-      appendIconLabel(c2Badge, "target", tf("savingsGoalProgress", {
-        pct: Math.round(savingsBal / savingsGoal * 100),
-        cur,
-        goal: savingsGoal.toFixed(0)
-      }), 12);
-    } else {
-      appendIconLabel(c2Badge, "vault", t("savingsAvailableBadge"), 12);
-    }
-    c2.setCssProps({ cursor: "pointer" });
-    c2.onclick = () => {
-      this.captureMode = "savings";
-      this.render();
-      const capEl = document.querySelector(".fd-quick-capture");
-      if (capEl) capEl.scrollIntoView({ behavior: "smooth" });
-    };
     const baseIncome = Number(this.plugin.settings.currentIncome) || 0;
     const monthExtraIncome = this.plugin.getVariableIncomeSum("thisMonth");
     const income = baseIncome + monthExtraIncome;
@@ -1663,8 +1686,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
       incomeSubText = tf("netMonthAfterAll", { val: signedVal });
       incomeSubTone = realMonthNet >= 0 ? "positive" : "warning";
     }
-    this.renderEditableFinancialKpi(kpiGrid, {
+    this.renderEditableFinancialKpi(primaryRow, {
       key: "income",
+      iconKind: "wallet",
       cardClass: "fd-kpi-income",
       label: t("currentIncomeLabel"),
       editTitle: t("editIncomeTitle"),
@@ -1686,12 +1710,6 @@ var FinancesDailyView = class extends obsidian.ItemView {
         }
       }
     });
-    const c4 = kpiGrid.createDiv({ cls: "fd-kpi-card" });
-    c4.createDiv({ cls: "fd-kpi-label", text: t("topInvestmentLabel") });
-    const topLabel = total > 0 ? `${topCat.icon} ${topCat.name}` : t("noExpensesLabel");
-    c4.createDiv({ cls: "fd-kpi-value", text: topLabel });
-    const pct = total > 0 ? (maxSpent / total * 100).toFixed(1) + "%" : "0%";
-    c4.createDiv({ cls: "fd-kpi-badge", text: tf("topInvestmentPct", { pct }) });
     let fixedBadgeText = t("clickToSetFixed");
     let fixedBadgeTone = "muted";
     if (income > 0) {
@@ -1707,8 +1725,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
       fixedBadgeText = t("setIncomeForPct");
       fixedBadgeTone = "warning";
     }
-    this.renderEditableFinancialKpi(kpiGrid, {
+    this.renderEditableFinancialKpi(primaryRow, {
       key: "fixed",
+      iconKind: "clock",
       cardClass: "fd-kpi-fixed",
       label: t("monthlyFixedLabel"),
       editTitle: t("editFixedTitle"),
@@ -1734,15 +1753,159 @@ var FinancesDailyView = class extends obsidian.ItemView {
         }
       }
     });
+    const hasFreeMarginCtx = this.currentFilter !== "todo" && income > 0 && netAfterFixed > 0;
+    const spentVsFreePct = hasFreeMarginCtx ? total / netAfterFixed * 100 : 0;
+    let spentTone = "accent";
+    if (hasFreeMarginCtx) {
+      if (spentVsFreePct <= 75) {
+        spentTone = "positive";
+      } else if (spentVsFreePct <= 100) {
+        spentTone = "warning";
+      } else {
+        spentTone = "danger";
+      }
+    }
+    const c1 = secondaryRow.createDiv({ cls: "fd-kpi-card fd-kpi-secondary fd-kpi-spent" });
+    const c1Top = c1.createDiv({ cls: "fd-kpi-top-row" });
+    const c1TitleWrap = c1Top.createDiv({ cls: "fd-kpi-title-wrap" });
+    const c1Icon = c1TitleWrap.createSpan({ cls: "fd-kpi-icon-chip fd-chip-neutral" });
+    c1Icon.appendChild(createUiSvgIcon("receipt", 13));
+    c1TitleWrap.createDiv({ cls: "fd-kpi-label", text: t("totalSpentLabel") });
+    if (hasFreeMarginCtx) {
+      c1Top.createSpan({
+        cls: `fd-kpi-mini-pill fd-tone-${spentTone}`,
+        text: `${Math.round(spentVsFreePct)}%`
+      });
+    }
+    c1.createDiv({ cls: "fd-kpi-value fd-kpi-value-md", text: `${cur} ${total.toFixed(2)}` });
+    const c1Meta = c1.createDiv({ cls: "fd-kpi-secondary-meta" });
+    const c1Badge = c1Meta.createDiv({ cls: "fd-kpi-badge" });
+    appendIconLabel(c1Badge, "receipt", `${count} ${t("txCountSuffix")}`, 12);
+    if (hasFreeMarginCtx) {
+      c1Meta.createSpan({
+        cls: "fd-kpi-meta-right",
+        text: tf("spentOfFreePct", { pct: Math.round(spentVsFreePct) })
+      });
+    }
+    const c1Footer = c1.createDiv({ cls: "fd-kpi-footer" });
+    const c1BarBg = c1Footer.createDiv({ cls: "fd-kpi-mini-bar" });
+    let c1BarTone = "accent-muted";
+    let c1BarWidth = total > 0 ? 100 : 0;
+    if (this.currentFilter !== "todo" && income > 0) {
+      if (netAfterFixed > 0) {
+        c1BarWidth = Math.min(100, spentVsFreePct);
+        c1BarTone = spentVsFreePct <= 75 ? "accent" : spentVsFreePct <= 100 ? "warning" : "danger";
+      } else if (total > 0) {
+        c1BarWidth = 100;
+        c1BarTone = "danger";
+      }
+    }
+    const c1BarFill = c1BarBg.createDiv({ cls: `fd-kpi-mini-bar-fill fd-tone-${c1BarTone}` });
+    c1BarFill.setCssProps({ width: `${c1BarWidth}%` });
+    const c2 = secondaryRow.createDiv({ cls: "fd-kpi-card fd-kpi-secondary fd-kpi-savings" });
+    const c2Top = c2.createDiv({ cls: "fd-kpi-top-row" });
+    const c2TitleWrap = c2Top.createDiv({ cls: "fd-kpi-title-wrap" });
+    const c2Icon = c2TitleWrap.createSpan({ cls: "fd-kpi-icon-chip fd-chip-savings" });
+    c2Icon.appendChild(createUiSvgIcon("vault", 13));
+    c2TitleWrap.createDiv({ cls: "fd-kpi-label", text: t("savingsVaultKpiLabel") });
+    const c2Hint = c2Top.createSpan({ cls: "fd-kpi-link-hint" });
+    c2Hint.appendChild(createUiSvgIcon("arrow-up-right", 13));
+    c2.createDiv({ cls: "fd-kpi-value fd-kpi-value-md fd-savings-val", text: `${cur} ${savingsBal.toFixed(2)}` });
+    const c2Meta = c2.createDiv({ cls: "fd-kpi-secondary-meta" });
+    const c2Badge = c2Meta.createDiv({ cls: "fd-kpi-badge" });
+    if (savingsGoal > 0) {
+      appendIconLabel(c2Badge, "target", tf("savingsGoalProgress", {
+        pct: Math.round(savingsBal / savingsGoal * 100),
+        cur,
+        goal: savingsGoal.toFixed(0)
+      }), 12);
+    } else {
+      appendIconLabel(c2Badge, "vault", t("savingsAvailableBadge"), 12);
+    }
+    const c2Footer = c2.createDiv({ cls: "fd-kpi-footer" });
+    const c2BarBg = c2Footer.createDiv({ cls: "fd-kpi-mini-bar" });
+    const savPct = savingsGoal > 0 ? Math.min(100, Math.max(0, savingsBal / savingsGoal * 100)) : savingsBal > 0 ? 100 : 0;
+    const c2BarCls = ["fd-kpi-mini-bar-fill", "fd-tone-positive"];
+    if (savingsGoal > 0 && savingsBal > 0 && savPct < 2) {
+      c2BarCls.push("is-min-spark");
+    } else if (savingsGoal <= 0) {
+      c2BarCls.push("is-subtle");
+    }
+    const c2BarFill = c2BarBg.createDiv({ cls: c2BarCls.join(" ") });
+    c2BarFill.setCssProps({ width: `${savPct}%` });
+    c2.onclick = () => {
+      this.captureMode = "savings";
+      this.render();
+      const capEl = document.querySelector(".fd-quick-capture");
+      if (capEl) capEl.scrollIntoView({ behavior: "smooth" });
+    };
+    const pctNum = total > 0 ? maxSpent / total * 100 : 0;
+    const pctStr = total > 0 ? pctNum.toFixed(1) + "%" : "0%";
+    const c4 = secondaryRow.createDiv({ cls: "fd-kpi-card fd-kpi-secondary fd-kpi-top-cat" });
+    const c4Top = c4.createDiv({ cls: "fd-kpi-top-row" });
+    const c4TitleWrap = c4Top.createDiv({ cls: "fd-kpi-title-wrap" });
+    const c4Icon = c4TitleWrap.createSpan({ cls: "fd-kpi-icon-chip fd-chip-neutral" });
+    c4Icon.appendChild(createUiSvgIcon("trending-up", 13));
+    c4TitleWrap.createDiv({ cls: "fd-kpi-label", text: t("topInvestmentLabel") });
+    if (total > 0) {
+      const c4Pill = c4Top.createSpan({
+        cls: "fd-kpi-mini-pill fd-kpi-cat-pct-pill",
+        text: pctStr
+      });
+      c4Pill.setCssProps({
+        color: topCat.color,
+        background: `${topCat.color}1F`,
+        "border-color": `${topCat.color}44`
+      });
+    }
+    const c4ValRow = c4.createDiv({ cls: "fd-kpi-cat-value-row" });
+    if (total > 0) {
+      const catBadge = c4ValRow.createSpan({ cls: "fd-kpi-cat-icon-badge" });
+      catBadge.appendChild(createUiSvgIcon(getCategorySvgKind(topCat.id), 15));
+      catBadge.setCssProps({
+        color: topCat.color,
+        background: `${topCat.color}1F`,
+        "border-color": `${topCat.color}44`
+      });
+      c4ValRow.createDiv({
+        cls: "fd-kpi-cat-name",
+        text: topCat.name,
+        attr: { title: topCat.name }
+      });
+    } else {
+      c4ValRow.createDiv({
+        cls: "fd-kpi-cat-name is-empty",
+        text: t("noExpensesLabel")
+      });
+    }
+    const c4Meta = c4.createDiv({ cls: "fd-kpi-secondary-meta" });
+    c4Meta.createDiv({ cls: "fd-kpi-badge", text: tf("topInvestmentPct", { pct: pctStr }) });
+    if (total > 0) {
+      c4Meta.createSpan({
+        cls: "fd-kpi-meta-right fd-mono-val",
+        text: `${cur}${maxSpent.toFixed(2)}`
+      });
+    }
+    const c4Footer = c4.createDiv({ cls: "fd-kpi-footer" });
+    const c4BarBg = c4Footer.createDiv({ cls: "fd-kpi-mini-bar" });
+    const c4BarFill = c4BarBg.createDiv({ cls: "fd-kpi-mini-bar-fill" });
+    c4BarFill.setCssProps({
+      width: `${total > 0 ? Math.min(100, pctNum) : 0}%`,
+      background: topCat.color
+    });
   }
   renderEditableFinancialKpi(parent, cfg) {
     const isEditing = this.editingKpi === cfg.key;
     const card = parent.createDiv({
-      cls: `fd-kpi-card fd-kpi-editable ${cfg.cardClass} ${isEditing ? "is-editing" : ""}`,
+      cls: `fd-kpi-card fd-kpi-primary fd-kpi-editable ${cfg.cardClass} ${isEditing ? "is-editing" : ""}`,
       attr: isEditing ? {} : { title: cfg.editTitle }
     });
     const topRow = card.createDiv({ cls: "fd-kpi-top-row" });
-    topRow.createDiv({ cls: "fd-kpi-label", text: cfg.label });
+    const titleWrap = topRow.createDiv({ cls: "fd-kpi-title-wrap" });
+    const chipCls = cfg.key === "income" ? "fd-chip-income" : "fd-chip-fixed";
+    const iconChip = titleWrap.createSpan({ cls: `fd-kpi-icon-chip ${chipCls}` });
+    iconChip.appendChild(createUiSvgIcon(cfg.iconKind || "wallet", 13));
+    titleWrap.createDiv({ cls: "fd-kpi-label", text: cfg.label });
     if (!isEditing) {
       const topActions = topRow.createDiv({ cls: "fd-kpi-top-actions" });
       if (cfg.hasIncomeHistory) {
@@ -1788,8 +1951,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
         attr: { type: "button", title: cfg.editTitle, "aria-label": cfg.editTitle }
       });
       editBtn.appendChild(createUiSvgIcon("pencil", 12));
-      const valEl = card.createDiv({
-        cls: "fd-kpi-value",
+      const heroRow = card.createDiv({ cls: "fd-kpi-hero-row" });
+      const valEl = heroRow.createDiv({
+        cls: "fd-kpi-value fd-kpi-value-lg",
         text: `${this.plugin.settings.currency} ${cfg.value.toFixed(2)}`
       });
       if (cfg.key === "income" && cfg.value > 0) {
@@ -1797,6 +1961,10 @@ var FinancesDailyView = class extends obsidian.ItemView {
       } else if (cfg.key === "fixed" && cfg.value > 0) {
         valEl.addClass("fd-fixed-val");
       }
+      heroRow.createDiv({
+        cls: `fd-kpi-status-pill fd-tone-${cfg.badgeTone}`,
+        text: cfg.badgeText
+      });
       const startEdit = (e) => {
         if (e) e.stopPropagation();
         if (cfg.onPencilClick) {
@@ -1863,11 +2031,11 @@ var FinancesDailyView = class extends obsidian.ItemView {
         input.focus();
         input.select();
       }, 15);
+      card.createDiv({
+        cls: `fd-kpi-status-pill fd-tone-${cfg.badgeTone}`,
+        text: cfg.badgeText
+      });
     }
-    card.createDiv({
-      cls: `fd-kpi-badge fd-tone-${cfg.badgeTone}`,
-      text: cfg.badgeText
-    });
     if (cfg.subMetricText) {
       card.createDiv({
         cls: `fd-kpi-sub-metric fd-tone-${cfg.subMetricTone || "muted"}`,
@@ -1875,9 +2043,10 @@ var FinancesDailyView = class extends obsidian.ItemView {
       });
     }
     if (cfg.barPct !== null) {
-      const barBg = card.createDiv({ cls: "fd-kpi-mini-bar" });
+      const footer = card.createDiv({ cls: "fd-kpi-footer" });
+      const barBg = footer.createDiv({ cls: "fd-kpi-mini-bar" });
       const barFill = barBg.createDiv({ cls: `fd-kpi-mini-bar-fill fd-tone-${cfg.barTone}` });
-      barFill.style.width = `${cfg.barPct}%`;
+      barFill.setCssProps({ width: `${cfg.barPct}%` });
     }
   }
   renderIncomeHistoryDrawer(parent) {
@@ -2087,18 +2256,6 @@ var FinancesDailyView = class extends obsidian.ItemView {
         cls: "fd-fixed-item-amount",
         text: `${cur}${Number(item.amount).toFixed(2)}`
       });
-      if (!isBought) {
-        const pinBtnTitle = t(isPinned ? "unpinWishTitle" : "pinWishTitle");
-        const pinBtn = right.createEl("button", {
-          cls: `fd-row-action-btn pin ${isPinned ? "is-pinned" : ""}`,
-          attr: { type: "button", title: pinBtnTitle, "aria-label": pinBtnTitle }
-        });
-        pinBtn.appendChild(createUiSvgIcon("pin", 13));
-        pinBtn.onclick = async () => {
-          await this.plugin.togglePinWishlistItem(item.id);
-          this.render();
-        };
-      }
       const editBtn = right.createEl("button", {
         cls: "fd-row-action-btn edit",
         attr: { type: "button", title: t("editItemTitle"), "aria-label": t("editItemTitle") }
@@ -3141,18 +3298,6 @@ var FinancesDailyView = class extends obsidian.ItemView {
       dateText.setText(`${item.date} \u2022 ${item.time}${suffix}`);
       const right = row.createDiv({ cls: "fd-item-right" });
       right.createDiv({ cls: "fd-item-amount", text: `-${cur}${Number(item.amount).toFixed(2)}` });
-      if (!isBought) {
-        const pinBtnTitle = t(isPinned ? "unpinWishTitle" : "pinWishTitle");
-        const pinBtn = right.createEl("button", {
-          cls: `fd-row-action-btn pin ${isPinned ? "is-pinned" : ""}`,
-          attr: { type: "button", title: pinBtnTitle, "aria-label": pinBtnTitle }
-        });
-        pinBtn.appendChild(createUiSvgIcon("pin", 13));
-        pinBtn.onclick = async () => {
-          await this.plugin.togglePinWishlistItem(item.id);
-          this.render();
-        };
-      }
       const editBtn = right.createEl("button", {
         cls: "fd-row-action-btn edit",
         attr: { type: "button", title: t("editItemTitle"), "aria-label": t("editItemTitle") }
