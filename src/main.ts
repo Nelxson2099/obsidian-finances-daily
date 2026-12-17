@@ -805,6 +805,7 @@ const DEFAULT_SETTINGS = {
   fixedExpensesList: []
 };
 const FinancesDailyPlugin = class extends obsidian.Plugin {
+  settings: Record<string, any> = { ...DEFAULT_SETTINGS };
   async onload() {
     await this.loadSettings();
     this.registerView(
