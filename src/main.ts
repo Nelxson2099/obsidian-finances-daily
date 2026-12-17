@@ -845,10 +845,8 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
       }
     });
     this.addSettingTab(new FinancesDailySettingTab(this.app, this));
-    console.log(t("logLoaded"));
   }
   onunload() {
-    console.log(t("logUnloaded"));
   }
   async loadSettings() {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
@@ -940,7 +938,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     const finalDate = date || getLocalDateStr(now);
     const finalTime = time || now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const newTx = {
-      id: "tx_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       amount: parsedAmount,
       concept: concept.trim(),
       categoryId: cat.id,
@@ -1038,7 +1036,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     const cat = CATEGORIES.find((c) => c.id === categoryId) || CATEGORIES[0];
     const now = /* @__PURE__ */ new Date();
     const newItem = {
-      id: "wish_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      id: "wish_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       concept: concept.trim(),
       amount: parsedAmount,
       categoryId: cat.id,
@@ -1165,7 +1163,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     const todayStr = getLocalDateStr(now);
     const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     this.settings.savingsBalance = currentBal - amt;
-    const savEntryId = "sav_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4);
+    const savEntryId = "sav_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
     this.settings.savingsHistory.unshift({
       id: savEntryId,
       type: "withdraw",
@@ -1241,7 +1239,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     this.settings.savingsBalance = (Number(this.settings.savingsBalance) || 0) + parsedAmount;
     const entry = {
-      id: "sav_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      id: "sav_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       type: "deposit",
       amount: parsedAmount,
       note: (note || "").trim() || t("defaultDepositNote"),
@@ -1295,7 +1293,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     this.settings.savingsBalance = currentBal - parsedAmount;
     const entry = {
-      id: "sav_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      id: "sav_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       type: "withdraw",
       amount: parsedAmount,
       note: (note || "").trim() || t("defaultWithdrawNote"),
@@ -1411,7 +1409,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
     const todayStr = getLocalDateStr(now);
     const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const entry = {
-      id: "inc_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      id: "inc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       amount: parsedAmount,
       source: cleanSource,
       date: todayStr,
@@ -1458,7 +1456,7 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
       return false;
     }
     const newItem = {
-      id: "fix_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+      id: "fix_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       concept: concept.trim(),
       amount: parsedAmount
     };
@@ -1853,9 +1851,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
         text: pctStr
       });
       c4Pill.setCssProps({
-        color: topCat.color,
-        background: `${topCat.color}1F`,
-        "border-color": `${topCat.color}44`
+        "--fd-cat-color": topCat.color,
+        "--fd-cat-bg": `${topCat.color}1F`,
+        "--fd-cat-border": `${topCat.color}44`
       });
     }
     const c4ValRow = c4.createDiv({ cls: "fd-kpi-cat-value-row" });
@@ -1863,9 +1861,9 @@ var FinancesDailyView = class extends obsidian.ItemView {
       const catBadge = c4ValRow.createSpan({ cls: "fd-kpi-cat-icon-badge" });
       catBadge.appendChild(createUiSvgIcon(getCategorySvgKind(topCat.id), 15));
       catBadge.setCssProps({
-        color: topCat.color,
-        background: `${topCat.color}1F`,
-        "border-color": `${topCat.color}44`
+        "--fd-cat-color": topCat.color,
+        "--fd-cat-bg": `${topCat.color}1F`,
+        "--fd-cat-border": `${topCat.color}44`
       });
       c4ValRow.createDiv({
         cls: "fd-kpi-cat-name",
@@ -2027,7 +2025,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
           cancel();
         }
       };
-      setTimeout(() => {
+      window.setTimeout(() => {
         input.focus();
         input.select();
       }, 15);
@@ -3397,7 +3395,7 @@ var ConfirmModal = class extends obsidian.Modal {
         doConfirm();
       }
     };
-    setTimeout(() => okBtn.focus(), 30);
+    window.setTimeout(() => okBtn.focus(), 30);
   }
   onClose() {
     this.contentEl.empty();
@@ -3494,7 +3492,7 @@ var EditItemModal = class extends obsidian.Modal {
     conceptInput.onkeydown = (e) => {
       if (e.key === "Enter") doSave();
     };
-    setTimeout(() => {
+    window.setTimeout(() => {
       conceptInput.focus();
       conceptInput.select();
     }, 30);
@@ -3559,7 +3557,7 @@ var QuickExpenseModal = class extends obsidian.Modal {
     amountInput.onkeydown = (e) => {
       if (e.key === "Enter") conceptInput.focus();
     };
-    setTimeout(() => amountInput.focus(), 50);
+    window.setTimeout(() => amountInput.focus(), 50);
   }
   onClose() {
     this.contentEl.empty();
@@ -3621,7 +3619,7 @@ var QuickWishlistModal = class extends obsidian.Modal {
     amountInput.onkeydown = (e) => {
       if (e.key === "Enter") conceptInput.focus();
     };
-    setTimeout(() => amountInput.focus(), 50);
+    window.setTimeout(() => amountInput.focus(), 50);
   }
   onClose() {
     this.contentEl.empty();
@@ -3698,7 +3696,7 @@ var SavingsDepositModal = class extends obsidian.Modal {
     noteInput.onkeydown = (e) => {
       if (e.key === "Enter") handleSubmit();
     };
-    setTimeout(() => amountInput.focus(), 50);
+    window.setTimeout(() => amountInput.focus(), 50);
   }
   onClose() {
     this.contentEl.empty();
@@ -3765,7 +3763,7 @@ var SavingsWithdrawModal = class extends obsidian.Modal {
     noteInput.onkeydown = (e) => {
       if (e.key === "Enter") handleSubmit();
     };
-    setTimeout(() => amountInput.focus(), 50);
+    window.setTimeout(() => amountInput.focus(), 50);
   }
   onClose() {
     this.contentEl.empty();
@@ -3812,7 +3810,7 @@ var SavingsGoalModal = class extends obsidian.Modal {
     goalInput.onkeydown = (e) => {
       if (e.key === "Enter") handleSubmit();
     };
-    setTimeout(() => goalInput.focus(), 50);
+    window.setTimeout(() => goalInput.focus(), 50);
   }
   onClose() {
     this.contentEl.empty();
@@ -3867,10 +3865,14 @@ var FinancesDailySettingTab = class extends obsidian.PluginSettingTab {
       const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `finances_daily_full_${getLocalDateStr()}.csv`;
+      const a = containerEl.createEl("a", {
+        attr: {
+          href: url,
+          download: `finances_daily_full_${getLocalDateStr()}.csv`
+        }
+      });
       a.click();
+      a.remove();
       URL.revokeObjectURL(url);
       new obsidian.Notice(t("noticeCsvExported"));
     }));

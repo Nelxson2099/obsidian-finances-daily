@@ -520,11 +520,19 @@
   min-width: 0;
 }
 
+.fd-kpi-cat-pct-pill {
+  color: var(--fd-cat-color, var(--text-normal));
+  background: var(--fd-cat-bg, var(--background-modifier-hover));
+  border-color: var(--fd-cat-border, var(--background-modifier-border));
+}
+
 .fd-kpi-cat-icon-badge {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  border: 1px solid transparent;
+  border: 1px solid var(--fd-cat-border, transparent);
+  color: var(--fd-cat-color, var(--text-normal));
+  background: var(--fd-cat-bg, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
