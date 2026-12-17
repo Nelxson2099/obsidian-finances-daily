@@ -1,10 +1,8 @@
-"use strict";
-
-var obsidian = require("obsidian");
-var VIEW_TYPE_FINANCES_DAILY = "finances-daily-wheel-view";
-var USER_LOCALE = (typeof window !== "undefined" && (window.moment && typeof window.moment.locale === "function" && window.moment.locale() || navigator && navigator.language || "en")).toLowerCase();
-var IS_ES = USER_LOCALE.startsWith("es");
-var I18N = {
+import * as obsidian from "obsidian";
+const VIEW_TYPE_FINANCES_DAILY = "finances-daily-wheel-view";
+const USER_LOCALE = (typeof window !== "undefined" && (window.moment && typeof window.moment.locale === "function" && window.moment.locale() || navigator && navigator.language || "en")).toLowerCase();
+const IS_ES = USER_LOCALE.startsWith("es");
+const I18N = {
   en: {
     pluginTitle: "Finances Daily - 8-Dimension Expense Wheel & Savings Vault",
     ribbonTooltip: "Finances Daily - Expense Wheel",
@@ -536,7 +534,7 @@ function getLocalDateStr(date = /* @__PURE__ */ new Date()) {
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
-var SVG_NS = "http://www.w3.org/2000/svg";
+const SVG_NS = "http://www.w3.org/2000/svg";
 function createUiSvgIcon(kind, size = 14) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("width", String(size));
@@ -738,7 +736,7 @@ function renderModalCategoryPills(container, initialCatId, onSelect) {
     };
   });
 }
-var CATEGORIES = [
+const CATEGORIES = [
   { id: "salud", get name() {
     return t("catSalud");
   }, icon: "\u{1FA7A}", color: "#10B981", headerTag: "### - SALUD", get desc() {
@@ -780,7 +778,7 @@ var CATEGORIES = [
     return t("catFinanzasDesc");
   } }
 ];
-var DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = {
   currency: "$",
   monthlyBudget: 0,
   syncWithNote: true,
@@ -806,7 +804,7 @@ var DEFAULT_SETTINGS = {
   monthlyFixedExpenses: 0,
   fixedExpensesList: []
 };
-var FinancesDailyPlugin = class extends obsidian.Plugin {
+const FinancesDailyPlugin = class extends obsidian.Plugin {
   async onload() {
     await this.loadSettings();
     this.registerView(
@@ -814,13 +812,13 @@ var FinancesDailyPlugin = class extends obsidian.Plugin {
       (leaf) => new FinancesDailyView(leaf, this)
     );
     this.addRibbonIcon("pie-chart", t("ribbonTooltip"), () => {
-      this.activateView();
+      void this.activateView();
     });
     this.addCommand({
       id: "open-wheel",
       name: t("cmdOpenWheel"),
       callback: () => {
-        this.activateView();
+        void this.activateView();
       }
     });
     this.addCommand({
@@ -1527,7 +1525,7 @@ ${entryLine}
     }
   }
 };
-var FinancesDailyView = class extends obsidian.ItemView {
+const FinancesDailyView = class extends obsidian.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -2019,7 +2017,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
       input.onkeydown = (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          commit();
+          void commit();
         } else if (e.key === "Escape") {
           e.preventDefault();
           cancel();
@@ -2135,7 +2133,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
       if (e.key === "Enter") sourceInput.focus();
     };
     sourceInput.onkeydown = (e) => {
-      if (e.key === "Enter") handleAddIncome();
+      if (e.key === "Enter") void handleAddIncome();
     };
     const itemsWrap = drawer.createDiv({ cls: "fd-fixed-items-list" });
     if (list.length === 0) {
@@ -2239,7 +2237,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
       if (e.key === "Enter") conceptInput.focus();
     };
     conceptInput.onkeydown = (e) => {
-      if (e.key === "Enter") handleAddFixed();
+      if (e.key === "Enter") void handleAddFixed();
     };
     const itemsWrap = drawer.createDiv({ cls: "fd-fixed-items-list" });
     if (list.length === 0) {
@@ -2557,7 +2555,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     };
     submitBtn.onclick = handleSubmit;
     conceptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleSubmit();
+      if (e.key === "Enter") void handleSubmit();
     });
     amountInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") conceptInput.focus();
@@ -2599,7 +2597,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     };
     saveBtn.onclick = handleSaveGoal;
     goalInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleSaveGoal();
+      if (e.key === "Enter") void handleSaveGoal();
     });
     if (incomeGoal > 0) {
       const progressWrap = panel.createDiv({ cls: "fd-income-goal-progress-wrap" });
@@ -3350,7 +3348,7 @@ var FinancesDailyView = class extends obsidian.ItemView {
     return list;
   }
 };
-var ConfirmModal = class extends obsidian.Modal {
+const ConfirmModal = class extends obsidian.Modal {
   constructor(app, { title, message, confirmText, tone = "danger", onConfirm }) {
     super(app);
     this.title = title;
@@ -3392,7 +3390,7 @@ var ConfirmModal = class extends obsidian.Modal {
     contentEl.onkeydown = (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        doConfirm();
+        void doConfirm();
       }
     };
     window.setTimeout(() => okBtn.focus(), 30);
@@ -3401,7 +3399,7 @@ var ConfirmModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var EditItemModal = class extends obsidian.Modal {
+const EditItemModal = class extends obsidian.Modal {
   constructor(app, plugin, { mode, item, onDone }) {
     super(app);
     this.plugin = plugin;
@@ -3411,7 +3409,6 @@ var EditItemModal = class extends obsidian.Modal {
     this.selectedCat = item.categoryId || CATEGORIES[0].id;
   }
   onOpen() {
-    var _a;
     const { contentEl } = this;
     contentEl.empty();
     contentEl.addClass("fd-modal");
@@ -3435,7 +3432,7 @@ var EditItemModal = class extends obsidian.Modal {
         step: "0.01",
         min: "0.01",
         placeholder: tf("amountPlaceholder", { cur }),
-        value: String((_a = this.item.amount) != null ? _a : ""),
+        value: String(this.item.amount ?? ""),
         style: "width: 100%; margin-top: 8px;"
       }
     });
@@ -3490,7 +3487,7 @@ var EditItemModal = class extends obsidian.Modal {
       if (e.key === "Enter") conceptInput.focus();
     };
     conceptInput.onkeydown = (e) => {
-      if (e.key === "Enter") doSave();
+      if (e.key === "Enter") void doSave();
     };
     window.setTimeout(() => {
       conceptInput.focus();
@@ -3501,7 +3498,7 @@ var EditItemModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var QuickExpenseModal = class extends obsidian.Modal {
+const QuickExpenseModal = class extends obsidian.Modal {
   constructor(app, plugin) {
     super(app);
     this.plugin = plugin;
@@ -3552,7 +3549,7 @@ var QuickExpenseModal = class extends obsidian.Modal {
     };
     submitBtn.onclick = doSubmit;
     conceptInput.onkeydown = (e) => {
-      if (e.key === "Enter") doSubmit();
+      if (e.key === "Enter") void doSubmit();
     };
     amountInput.onkeydown = (e) => {
       if (e.key === "Enter") conceptInput.focus();
@@ -3563,7 +3560,7 @@ var QuickExpenseModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var QuickWishlistModal = class extends obsidian.Modal {
+const QuickWishlistModal = class extends obsidian.Modal {
   constructor(app, plugin) {
     super(app);
     this.plugin = plugin;
@@ -3614,7 +3611,7 @@ var QuickWishlistModal = class extends obsidian.Modal {
     };
     submitBtn.onclick = doSubmit;
     conceptInput.onkeydown = (e) => {
-      if (e.key === "Enter") doSubmit();
+      if (e.key === "Enter") void doSubmit();
     };
     amountInput.onkeydown = (e) => {
       if (e.key === "Enter") conceptInput.focus();
@@ -3625,7 +3622,7 @@ var QuickWishlistModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var SavingsDepositModal = class extends obsidian.Modal {
+const SavingsDepositModal = class extends obsidian.Modal {
   constructor(app, plugin, onDone) {
     super(app);
     this.plugin = plugin;
@@ -3694,7 +3691,7 @@ var SavingsDepositModal = class extends obsidian.Modal {
       if (e.key === "Enter") noteInput.focus();
     };
     noteInput.onkeydown = (e) => {
-      if (e.key === "Enter") handleSubmit();
+      if (e.key === "Enter") void handleSubmit();
     };
     window.setTimeout(() => amountInput.focus(), 50);
   }
@@ -3702,7 +3699,7 @@ var SavingsDepositModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var SavingsWithdrawModal = class extends obsidian.Modal {
+const SavingsWithdrawModal = class extends obsidian.Modal {
   constructor(app, plugin, onDone) {
     super(app);
     this.plugin = plugin;
@@ -3761,7 +3758,7 @@ var SavingsWithdrawModal = class extends obsidian.Modal {
       if (e.key === "Enter") noteInput.focus();
     };
     noteInput.onkeydown = (e) => {
-      if (e.key === "Enter") handleSubmit();
+      if (e.key === "Enter") void handleSubmit();
     };
     window.setTimeout(() => amountInput.focus(), 50);
   }
@@ -3769,7 +3766,7 @@ var SavingsWithdrawModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var SavingsGoalModal = class extends obsidian.Modal {
+const SavingsGoalModal = class extends obsidian.Modal {
   constructor(app, plugin, onDone) {
     super(app);
     this.plugin = plugin;
@@ -3808,7 +3805,7 @@ var SavingsGoalModal = class extends obsidian.Modal {
     };
     submitBtn.onclick = handleSubmit;
     goalInput.onkeydown = (e) => {
-      if (e.key === "Enter") handleSubmit();
+      if (e.key === "Enter") void handleSubmit();
     };
     window.setTimeout(() => goalInput.focus(), 50);
   }
@@ -3816,7 +3813,7 @@ var SavingsGoalModal = class extends obsidian.Modal {
     this.contentEl.empty();
   }
 };
-var FinancesDailySettingTab = class extends obsidian.PluginSettingTab {
+const FinancesDailySettingTab = class extends obsidian.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -3898,5 +3895,4 @@ var FinancesDailySettingTab = class extends obsidian.PluginSettingTab {
     }));
   }
 };
-module.exports = FinancesDailyPlugin;
-module.exports.default = FinancesDailyPlugin;
+export default FinancesDailyPlugin;
