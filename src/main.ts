@@ -911,7 +911,7 @@ const FinancesDailyPlugin = class extends obsidian.Plugin {
       leaf = workspace.getLeaf(true);
       await leaf.setViewState({ type: VIEW_TYPE_FINANCES_DAILY, active: true });
     }
-    workspace.revealLeaf(leaf);
+    await workspace.revealLeaf(leaf);
   }
   refreshOpenViews() {
     this.app.workspace.getLeavesOfType(VIEW_TYPE_FINANCES_DAILY).forEach((leaf) => {

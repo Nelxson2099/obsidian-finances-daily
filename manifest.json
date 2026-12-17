@@ -1,8 +1,8 @@
 {
   "id": "finances-daily",
   "name": "Finances Daily",
-  "version": "1.1.11",
-  "minAppVersion": "0.15.0",
+  "version": "1.1.12",
+  "minAppVersion": "1.5.0",
   "description": "Visualiza y equilibra tus finanzas con la Rueda de 8 Dimensiones, Caja de Ahorros y Wishlist de compras planificadas vinculada a tus notas.",
   "author": "Nelxson2099",
   "authorUrl": "https://github.com/Nelxson2099",
